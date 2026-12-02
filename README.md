@@ -74,9 +74,9 @@ the `gmail.send` permission. For a reliable daily job, change the OAuth app from
 
 ## Daily GitHub Action
 
-The workflow in `.github/workflows/daily-digest.yml` uses an explicit 00:15 UTC cron,
-which is 08:15 Singapore time, Monday through Friday. Those are the Singapore calendar
-days on which arXiv normally has a new announcement batch. Import the generated secrets
+The workflow in `.github/workflows/daily-digest.yml` uses a 01:15 UTC cron, which is
+09:15 Singapore time, Monday through Friday. This is after arXiv's 20:00 Eastern
+announcement cutoff in both standard and daylight time. Import the generated secrets
 and push the repository:
 
 ```bash
@@ -92,10 +92,11 @@ gh workflow run daily-digest.yml
 
 The workflow uses encrypted Gmail secrets, a CPU-only inference runtime, and a cached
 embedding model. Scheduled execution begins only after the workflow is on the default
-branch. GitHub documents scheduled Actions as best-effort and may occasionally start a
-run late; the explicit UTC cron avoids an additional delay observed with the
-timezone-aware scheduler. The command anchors its paper window to the intended 08:15
-time even if GitHub starts the runner later.
+branch. GitHub documents scheduled Actions as best-effort, so a run may start late or
+occasionally be delayed substantially. The digest selects the latest announcement
+window when it actually runs, rather than anchoring the query to the scheduled time;
+this avoids querying a stale window when GitHub starts late. GitHub Actions cannot
+guarantee delivery at an exact time.
 
 ## Project layout
 
